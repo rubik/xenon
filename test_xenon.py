@@ -2,6 +2,8 @@
 # import mock  # can't use mock because patches influences each other
 import os
 import sys
+import subprocess
+import tempfile
 import unittest
 import collections
 
@@ -138,6 +140,22 @@ class InfractionsTestCase(unittest.TestCase):
     def test_run(self):
         infr = core.find_infractions(self.args, self.logger, self.r)
         self.assertEqual(infr, self.infractions)
+
+
+@parametrized(('',), ('# use the default settings\n',))
+class EmptyConfigTestCase(unittest.TestCase):
+
+    def setParameters(self, config):
+        self.config = config
+
+    def test_empty_config_uses_defaults(self):
+        with tempfile.NamedTemporaryFile(mode='w', delete=False) as config:
+            config.write(self.config)
+        try:
+            subprocess.check_call([sys.executable, '-m', 'xenon',
+                                   '--config-file', config.name, __file__])
+        finally:
+            os.unlink(config.name)
 
 
 class APITestCase(unittest.TestCase):
