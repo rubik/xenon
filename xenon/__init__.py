@@ -58,6 +58,8 @@ def parse_args():
     try:
         with open(args.config, 'r') as f:
             yml = yaml.safe_load(f)
+            if yml is None:
+                yml = {}
     except (getattr(__builtins__, 'FileNotFoundError', IOError),
             yaml.YAMLError):
         yml = {}
